@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
     setMessage("");
     setSuccess(false);
 
-    const redirectTo = `${window.location.origin}/admin/update-password/`;
+    const redirectTo = "https://ish-kevin.pages.dev/admin/update-password/";
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
 
     if (error) {
