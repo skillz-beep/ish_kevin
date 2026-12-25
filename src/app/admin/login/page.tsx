@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
+const ADMIN_USERNAME = "ishkevinadmin";
+const ADMIN_AUTH_EMAIL = "nkurunzizadan250@gmail.com";
+
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,13 +21,19 @@ export default function AdminLoginPage() {
     setBusy(true);
     setMessage("");
 
+    if (username.trim().toLowerCase() !== ADMIN_USERNAME) {
+      setMessage("Invalid username or password.");
+      setBusy(false);
+      return;
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: ADMIN_AUTH_EMAIL,
       password,
     });
 
     if (error || !data.user) {
-      setMessage(error?.message ?? "Unable to sign in.");
+      setMessage("Invalid username or password.");
       setBusy(false);
       return;
     }
@@ -53,12 +62,12 @@ export default function AdminLoginPage() {
         <Link href="/" className="text-xs font-black uppercase tracking-[0.25em] text-[#27D17F]">ISH KEVIN · TRAPPISH RECORDS</Link>
         <p className="mt-10 text-[10px] font-black uppercase tracking-[0.3em] text-[#27D17F]">Secure access</p>
         <h1 className="mt-3 text-3xl font-black uppercase">Admin login<span className="text-[#27D17F]">.</span></h1>
-        <p className="mt-3 text-sm leading-6 text-white/50">Sign in with the administrator email and password.</p>
+        <p className="mt-3 text-sm leading-6 text-white/50">Sign in with your administrator username and password.</p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <label className="block text-xs font-bold text-white/70">
-            Email address
-            <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-lg border border-white/15 bg-[#0d130f] px-4 py-3 text-sm text-white outline-none focus:border-[#27D17F]" />
+            Username
+            <input type="text" name="username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Enter admin username" className="mt-2 w-full rounded-lg border border-white/15 bg-[#0d130f] px-4 py-3 text-sm text-white outline-none focus:border-[#27D17F]" />
           </label>
           <label className="block text-xs font-bold text-white/70">
             Password
