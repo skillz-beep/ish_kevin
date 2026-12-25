@@ -43,6 +43,7 @@ export default function AdminLoginPage() {
       return;
     }
 
+    await supabase.auth.refreshSession();
     router.replace("/admin/");
   }
 
