@@ -503,12 +503,15 @@ export default function Home() {
       </section>
 
       {/* EVENTS — managed from the admin dashboard */}
-      {dbEvents.length > 0 && (
         <section id="events" className="bg-[#111416] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
           <div className="mx-auto max-w-7xl">
             <SectionLabel>Live appearances</SectionLabel>
             <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">UPCOMING EVENTS<span className="text-[#E7474F]">.</span></h2>
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {dbEvents.length === 0 && <div className="rounded-xl border border-dashed border-white/20 bg-[#24292D] px-6 py-12 text-center md:col-span-2 lg:col-span-3">
+                <p className="text-xs font-black uppercase tracking-[0.25em] text-white/40">No events announced</p>
+                <p className="mt-3 text-sm text-white/65">New shows and appearances will be posted here. Check back soon.</p>
+              </div>}
               {dbEvents.map((event) => (
                 <article key={event.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#24292D]">
                   {event.poster_url && <img src={event.poster_url} alt={`${event.title} event poster`} className="aspect-[16/9] w-full object-cover" />}
@@ -524,7 +527,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-      )}
 
       {/* HONOURS */}
       <section id="honours" className="scroll-mt-20">
