@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { supabase } from "@/lib/supabase";
 
 const platforms = [
   { name: "Spotify", url: "https://open.spotify.com/artist/27rjDVGfZG4eorQwrZt2ZD", color: "#1DB954", icon: "spotify" },
@@ -113,6 +114,22 @@ function youtubeUrl(title: string, artists = "") {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`Ish Kevin ${title} ${artists} official`)}`;
 }
 
+type DbRelease = {
+  id: string; title: string; release_type: string; release_year: number | null;
+  cover_url: string | null; artists: string[]; youtube_url: string | null; spotify_url: string | null;
+  is_featured: boolean; sort_order: number;
+};
+type DbHonour = { id: string; category: string; title: string; organization: string | null; honour_year: number | null; description: string | null };
+type DbEvent = { id: string; title: string; venue: string | null; city: string | null; country: string | null; starts_at: string | null; ticket_url: string | null; description: string | null };
+function releasePublicUrl(row: DbRelease) {
+  return row.youtube_url || row.spotify_url || youtubeUrl(row.title, (row.artists ?? []).join(", "));
+}
+function settingText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "text" in value) return String((value as { text?: unknown }).text ?? "");
+  return "";
+}
+
 const honours = [
   {
     category: "INTERNATIONAL MEDIA RECOGNITION",
@@ -189,11 +206,11 @@ function SectionLabel({ children }: { children: ReactNode }) {
   return <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#27D17F]">{children}</p>;
 }
 
-function ArtworkCard({ item }: { item: { title: string; year: string; image: string } }) {
+function ArtworkCard({ item }: { item: { title: string; year: string; image: string; href?: string } }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <a href={youtubeUrl(item.title)} target="_blank" rel="noreferrer" className="group min-w-0">
+    <a href={item.href || youtubeUrl(item.title)} target="_blank" rel="noreferrer" className="group min-w-0">
       <div className="relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-[#202722]">
         {item.image && !failed ? (
           <img src={item.image} alt={`${item.title} cover artwork`} onError={() => setFailed(true)} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -210,10 +227,10 @@ function ArtworkCard({ item }: { item: { title: string; year: string; image: str
   );
 }
 
-function CompactSong({ title, artists = "" }: { title: string; artists?: string }) {
+function CompactSong({ title, artists = "", href }: { title: string; artists?: string; href?: string }) {
   return (
     <a
-      href={youtubeUrl(title, artists)}
+      href={href || youtubeUrl(title, artists)}
       target="_blank"
       rel="noreferrer"
       className="flex min-w-0 items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#1b211d] px-3 py-2.5 transition hover:border-[#27D17F]/50 hover:bg-[#222b25]"
@@ -231,6 +248,70 @@ function CompactSong({ title, artists = "" }: { title: string; artists?: string 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"Singles" | "Collabos">("Singles");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dbReleases, setDbReleases] = useState<DbRelease[]>([]);
+  const [dbHonours, setDbHonours] = useState<DbHonour[]>([]);
+  const [dbEvents, setDbEvents] = useState<DbEvent[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [honoursLoaded, setHonoursLoaded] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    async function loadPublicContent() {
+      const [releaseResult, honourResult, eventResult, settingsResult] = await Promise.all([
+        supabase.from("releases").select("id,title,release_type,release_year,cover_url,artists,youtube_url,spotify_url,is_featured,sort_order").eq("is_published", true).order("sort_order", { ascending: true }),
+        supabase.from("honours").select("id,category,title,organization,honour_year,description").eq("is_published", true).order("sort_order", { ascending: true }),
+        supabase.from("events").select("id,title,venue,city,country,starts_at,ticket_url,description").eq("is_published", true).order("starts_at", { ascending: true }),
+        supabase.from("site_settings").select("key,value").eq("is_public", true),
+      ]);
+      if (!active) return;
+      if (!releaseResult.error) { setDbReleases((releaseResult.data ?? []) as DbRelease[]); setCatalogLoaded(true); }
+      if (!honourResult.error) { setDbHonours((honourResult.data ?? []) as DbHonour[]); setHonoursLoaded(true); }
+      if (!eventResult.error) setDbEvents((eventResult.data ?? []) as DbEvent[]);
+      if (!settingsResult.error && settingsResult.data) {
+        const next: Record<string, string> = {};
+        for (const row of settingsResult.data) next[row.key] = settingText(row.value);
+        setSiteSettings(next);
+      }
+    }
+    void loadPublicContent();
+    return () => { active = false; };
+  }, []);
+
+  const displayAlbums = catalogLoaded
+    ? dbReleases.filter((item) => item.release_type === "album").map((item) => ({ title: item.title, year: item.release_year ? String(item.release_year) : "", image: item.cover_url || "", href: releasePublicUrl(item) }))
+    : albums;
+  const displayEps = catalogLoaded
+    ? dbReleases.filter((item) => item.release_type === "ep").map((item) => ({ title: item.title, year: item.release_year ? String(item.release_year) : "", image: item.cover_url || "", href: releasePublicUrl(item) }))
+    : eps;
+  const displaySingles = catalogLoaded
+    ? dbReleases.filter((item) => item.release_type === "single").map((item) => ({ title: item.title, artists: "", href: releasePublicUrl(item) }))
+    : singles.map((title) => ({ title, artists: "", href: youtubeUrl(title) }));
+  const displayCollabos = catalogLoaded
+    ? dbReleases.filter((item) => item.release_type === "collaboration").map((item) => ({ title: item.title, artists: (item.artists ?? []).join(", "), href: releasePublicUrl(item) }))
+    : collabos.map((item) => ({ ...item, href: youtubeUrl(item.title, item.artists) }));
+  const featuredRelease = catalogLoaded
+    ? dbReleases.find((item) => item.is_featured) || dbReleases.find((item) => item.release_type === "album") || dbReleases[0]
+    : null;
+  const latestRelease = featuredRelease
+    ? { title: featuredRelease.title, year: featuredRelease.release_year ? String(featuredRelease.release_year) : "NEW", image: featuredRelease.cover_url || "", href: releasePublicUrl(featuredRelease) }
+    : albums[0];
+  const displayHonourGroups = honoursLoaded
+    ? Object.values(dbHonours.reduce<Record<string, { category: string; items: { year: string; title: string; description: string }[] }>>((groups, row) => {
+        const category = row.category || "RECOGNITION & MILESTONES";
+        if (!groups[category]) groups[category] = { category, items: [] };
+        groups[category].items.push({ year: row.honour_year ? String(row.honour_year) : (row.organization || "RECOGNITION").toUpperCase(), title: row.title, description: row.description || row.organization || "" });
+        return groups;
+      }, {}))
+    : honours;
+  const displayPlatforms = platforms.map((platform) => {
+    const key = ({ spotify: "spotify_url", apple: "apple_music_url", youtube: "youtube_url", audiomack: "audiomack_url", boomplay: "boomplay_url", deezer: "deezer_url", soundcloud: "soundcloud_url" } as Record<string, string>)[platform.icon];
+    return { ...platform, url: (key && siteSettings[key]) || platform.url };
+  });
+  const displaySocials = socials.map((social) => {
+    const key = ({ instagram: "instagram_url", tiktok: "tiktok_url", x: "x_url", facebook: "facebook_url", youtube: "youtube_url" } as Record<string, string>)[social.icon];
+    return { ...social, url: (key && siteSettings[key]) || social.url };
+  });
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#111513] text-[#f2f4f1]">
@@ -268,7 +349,7 @@ export default function Home() {
         className="scroll-mt-20 relative isolate flex min-h-[min(860px,100svh)] items-end overflow-hidden bg-[#080D0B] px-5 pb-16 pt-32 sm:px-8 sm:pb-20 lg:px-10"
       >
         <img
-          src="/images/rwanda-cover.webp"
+          src={siteSettings.hero_image || "/images/rwanda-cover.webp"}
           alt="Ish Kevin — Rwanda"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           fetchPriority="high"
@@ -284,7 +365,7 @@ export default function Home() {
               ISH<br /><span className="text-[#27D17F]">KEVIN</span>
             </h1>
             <p className="mt-7 max-w-xl text-sm leading-7 text-white/85 drop-shadow sm:text-base sm:leading-8">
-              The sound of a generation. Discover the music, explore the journey and experience the world of Ish Kevin.
+              {siteSettings.tagline || "The sound of a generation. Discover the music, explore the journey and experience the world of Ish Kevin."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#music" className="rounded-full bg-[#27D17F] px-7 py-4 text-[10px] font-black uppercase tracking-widest text-[#06100A] transition hover:bg-white">Explore music ↗</a>
@@ -301,13 +382,13 @@ export default function Home() {
       {/* SMALL NEW RELEASE STRIP */}
       <section className="bg-[#111513] px-5 py-7 sm:px-8 lg:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-xl border border-white/10 bg-[#1b211d] p-3 sm:flex-row sm:items-center sm:gap-5 sm:p-4">
-          <img src={albums[0].image} alt="Trappish III artwork" className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24" />
+          <img src={latestRelease.image || albums[0].image} alt={`${latestRelease.title} artwork`} className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24" />
           <div className="min-w-0 flex-1">
-            <SectionLabel>Latest release · 2026</SectionLabel>
-            <h2 className="mt-1 text-lg font-black uppercase sm:text-2xl">TRAPPISH III</h2>
+            <SectionLabel>Featured release {latestRelease.year && `· ${latestRelease.year}`}</SectionLabel>
+            <h2 className="mt-1 text-lg font-black uppercase sm:text-2xl">{latestRelease.title}</h2>
             <p className="mt-1 text-xs text-white/45">The latest chapter from Ish Kevin.</p>
           </div>
-          <a href="https://www.youtube.com/@IshKevin" target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-[#27D17F] px-5 py-3 text-center text-[9px] font-black uppercase tracking-widest text-black hover:bg-white">
+          <a href={latestRelease.href || "https://www.youtube.com/@IshKevin"} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-[#27D17F] px-5 py-3 text-center text-[9px] font-black uppercase tracking-widest text-black hover:bg-white">
             Explore release ↗
           </a>
         </div>
@@ -323,20 +404,20 @@ export default function Home() {
           <div className="mt-12">
             <div className="mb-6 flex items-end justify-between">
               <div><SectionLabel>Full-length projects</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">ALBUMS<span className="text-[#27D17F]">.</span></h3></div>
-              <span className="text-[9px] text-white/40">{albums.length} PROJECTS</span>
+              <span className="text-[9px] text-white/40">{displayAlbums.length} PROJECTS</span>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-              {albums.map((item) => <ArtworkCard key={item.title} item={item} />)}
+              {displayAlbums.map((item) => <ArtworkCard key={item.title} item={item} />)}
             </div>
           </div>
 
           <div className="mt-14">
             <div className="mb-6 flex items-end justify-between">
               <div><SectionLabel>Extended plays</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">EPs<span className="text-[#27D17F]">.</span></h3></div>
-              <span className="text-[9px] text-white/40">{eps.length} PROJECTS</span>
+              <span className="text-[9px] text-white/40">{displayEps.length} PROJECTS</span>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-              {eps.map((item) => <ArtworkCard key={item.title} item={item} />)}
+              {displayEps.map((item) => <ArtworkCard key={item.title} item={item} />)}
             </div>
           </div>
 
@@ -348,7 +429,7 @@ export default function Home() {
                 <h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">SINGLES & COLLABOS<span className="text-[#27D17F]">.</span></h3>
               </div>
               <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">
-                {activeTab === "Singles" ? `${singles.length} TRACKS` : `${collabos.length} COLLABORATIONS`}
+                {activeTab === "Singles" ? `${displaySingles.length} TRACKS` : `${displayCollabos.length} COLLABORATIONS`}
               </span>
             </div>
 
@@ -362,11 +443,11 @@ export default function Home() {
 
             {activeTab === "Singles" ? (
               <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {singles.map((song) => <CompactSong key={song} title={song} />)}
+                {displaySingles.map((song) => <CompactSong key={song.title} title={song.title} artists={song.artists} href={song.href} />)}
               </div>
             ) : (
               <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {collabos.map((song) => <CompactSong key={song.title} title={song.title} artists={song.artists} />)}
+                {displayCollabos.map((song) => <CompactSong key={song.title} title={song.title} artists={song.artists} href={song.href} />)}
               </div>
             )}
             <p className="mt-4 text-[9px] leading-5 text-white/35">Select a song to open it on YouTube. Where a direct video link is not verified, the link searches for the official release.</p>
@@ -383,7 +464,7 @@ export default function Home() {
               <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">LISTEN NOW<span className="text-[#27D17F]">.</span></h2>
               <p className="mt-3 text-sm text-white/45">Play Ish Kevin's music in the embedded Spotify player.</p>
             </div>
-            <a href={platforms[0].url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs font-bold text-[#1DB954] hover:text-white">
+            <a href={displayPlatforms[0].url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs font-bold text-[#1DB954] hover:text-white">
               <BrandIcon type="spotify" className="h-5 w-5" /> Open Spotify ↗
             </a>
           </div>
@@ -409,7 +490,7 @@ export default function Home() {
           <SectionLabel>Choose your platform</SectionLabel>
           <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">STREAM THE MUSIC<span className="text-[#27D17F]">.</span></h2>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {platforms.map((platform) => (
+            {displayPlatforms.map((platform) => (
               <a key={platform.name} href={platform.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#1b211d] px-3 py-4 transition hover:border-white/30 sm:px-4">
                 <BrandIcon type={platform.icon} className="h-6 w-6 shrink-0" style={{ color: platform.color }} />
                 <span className="truncate text-xs font-bold">{platform.name}</span>
@@ -419,6 +500,27 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* EVENTS — managed from the admin dashboard */}
+      {dbEvents.length > 0 && (
+        <section id="events" className="bg-[#111513] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+          <div className="mx-auto max-w-7xl">
+            <SectionLabel>Live appearances</SectionLabel>
+            <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">UPCOMING EVENTS<span className="text-[#27D17F]">.</span></h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {dbEvents.map((event) => (
+                <article key={event.id} className="rounded-xl border border-white/10 bg-[#1b211d] p-5">
+                  <p className="text-[9px] font-black uppercase tracking-widest text-[#27D17F]">{event.starts_at ? new Date(event.starts_at).toLocaleString() : "Date to be announced"}</p>
+                  <h3 className="mt-3 text-xl font-black uppercase">{event.title}</h3>
+                  <p className="mt-2 text-xs text-white/45">{[event.venue, event.city, event.country].filter(Boolean).join(" · ")}</p>
+                  {event.description && <p className="mt-3 text-xs leading-6 text-white/55">{event.description}</p>}
+                  {event.ticket_url && <a href={event.ticket_url} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-full bg-[#27D17F] px-5 py-3 text-[9px] font-black uppercase tracking-widest text-black">Tickets / details ↗</a>}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* HONOURS */}
       <section id="honours" className="scroll-mt-20">
@@ -436,7 +538,7 @@ export default function Home() {
 
         <div className="bg-[#111513] px-5 py-14 sm:px-8 sm:py-20 lg:px-6">
           <div className="mx-auto max-w-7xl space-y-14">
-            {honours.map((group, index) => (
+            {displayHonourGroups.map((group, index) => (
               <div key={group.category}>
                 <div className="mb-6 flex flex-wrap items-end gap-4 border-b border-white/10 pb-5">
                   <span className="text-4xl font-black text-[#27D17F]/50">0{index + 1}</span>
@@ -470,7 +572,7 @@ export default function Home() {
             <h2 className="mt-4 text-5xl font-black uppercase sm:text-6xl">ABOUT<br />ISH KEVIN<span className="text-[#27D17F]">.</span></h2>
           </div>
           <p className="max-w-xl text-sm leading-8 text-white/55">
-            Ish Kevin is the founder of Trappish Records and a defining voice in Rwanda’s Kinyatrap and drill movement. His music and creative vision have helped bring a distinct Rwandan sound to wider audiences.
+            {siteSettings.biography || "Ish Kevin is the founder of Trappish Records and a defining voice in Rwanda’s Kinyatrap and drill movement. His music and creative vision have helped bring a distinct Rwandan sound to wider audiences."}
           </p>
         </div>
       </section>
@@ -482,7 +584,7 @@ export default function Home() {
           <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">FOLLOW THE JOURNEY<span className="text-[#27D17F]">.</span></h2>
           <p className="mt-4 max-w-xl text-sm leading-7 text-white/50">Follow Ish Kevin across his official social media platforms.</p>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {socials.map((social) => (
+            {displaySocials.map((social) => (
               <a key={social.name} href={social.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#111513] p-4 transition hover:border-white/30">
                 <BrandIcon type={social.icon} className="h-6 w-6 shrink-0" style={{ color: social.color }} />
                 <span className="truncate text-xs font-bold">{social.name}</span>
@@ -499,6 +601,7 @@ export default function Home() {
           <span>ISH KEVIN</span>
           <span>TRAPPISH RECORDS</span>
           <span>© 2026 ALL RIGHTS RESERVED</span>
+          <a href="https://wa.me/250791829990" target="_blank" rel="noreferrer" className="transition hover:text-[#27D17F]">Developed by Dan De Dax (0791829990)</a>
         </div>
       </footer>
     </main>
