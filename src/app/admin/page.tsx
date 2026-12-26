@@ -305,7 +305,7 @@ export default function AdminPage() {
     if (result.error) {
       setErrorMessage(safeError(result.error));
     } else {
-      setNotice(result.data.is_published ? "Event saved and published. It should now appear in the website Events section." : "Event saved as a draft. Turn on “Published on website” to display it.");
+      setNotice(result.data.is_published ? "Success! Your event and poster are now published on the website Events section." : "Event saved as a draft. Turn on “Published on website” and save again to display it.");
       setEventDraft(blankEvent());
       await refreshAll();
     }
@@ -335,7 +335,7 @@ export default function AdminPage() {
     } else {
       const { data } = supabase.storage.from("artist-media").getPublicUrl(path);
       setEventDraft((current) => ({ ...current, poster_url: data.publicUrl }));
-      setNotice("Event poster uploaded. Save the event to publish it.");
+      setNotice("Poster uploaded successfully. Click “Save event & publish” below to put this event on the website.");
       await refreshAll();
     }
     setUploading(false); event.target.value = "";
@@ -501,6 +501,8 @@ export default function AdminPage() {
                 <div className="grid grid-cols-2 gap-3"><Field label="Venue" value={eventDraft.venue} onChange={(v) => updateEvent("venue", v)} /><Field label="City" value={eventDraft.city} onChange={(v) => updateEvent("city", v)} /></div>
                 <div className="grid grid-cols-2 gap-3"><Field label="Country" value={eventDraft.country} onChange={(v) => updateEvent("country", v)} /><Field label="Date & time" type="datetime-local" value={eventDraft.starts_at} onChange={(v) => updateEvent("starts_at", v)} /></div>
                 <Field label="Ticket / event URL" value={eventDraft.ticket_url} onChange={(v) => updateEvent("ticket_url", v)} />
+                <TextArea label="Description" value={eventDraft.description} onChange={(v) => updateEvent("description", v)} />
+                <Switch label="Published on website" checked={eventDraft.is_published} onChange={(v) => updateEvent("is_published", v)} />
                 <div className="space-y-3 rounded-xl border border-white/10 bg-[#171A1D] p-4">
                   <div>
                     <p className="text-xs font-black uppercase tracking-wider text-white">Event poster / photo</p>
@@ -516,9 +518,12 @@ export default function AdminPage() {
                     <button type="button" onClick={() => updateEvent("poster_url", "")} className="m-3 rounded-full border border-white/20 px-3 py-2 text-[9px] font-bold uppercase text-white/70">Remove poster</button>
                   </div>}
                 </div>
-                <TextArea label="Description" value={eventDraft.description} onChange={(v) => updateEvent("description", v)} />
-                <Switch label="Published on website" checked={eventDraft.is_published} onChange={(v) => updateEvent("is_published", v)} />
-                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#E7474F] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{saving ? "Saving…" : eventDraft.id ? "Save changes" : "Add event"}</button>{eventDraft.id && <button type="button" onClick={() => setEventDraft(blankEvent())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
+                <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7474F]/30 bg-[#202529]/95 p-3 shadow-2xl backdrop-blur">
+                  <p className="text-[10px] leading-5 text-white/60">Your event goes live after you save it.</p>
+                  <button type="submit" disabled={saving || uploading} className="rounded-full bg-[#E7474F] px-6 py-3 text-[10px] font-black uppercase tracking-widest text-white shadow-lg hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-50">
+                    {saving ? "Publishing…" : eventDraft.id ? "Save event & publish" : "Save event & publish"}
+                  </button>
+                </div>
               </form>
             </div>
             <div className="space-y-3">{events.map((row) => <article key={row.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#1B1F22]"><div className="aspect-[16/7] w-full bg-black/30">{row.poster_url ? <img src={row.poster_url} alt={`${row.title} event poster`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-[10px] font-bold uppercase tracking-[0.25em] text-white/25">No event poster uploaded</div>}</div><div className="flex flex-wrap items-start justify-between gap-3 p-4"><div className="min-w-0"><h3 className="text-sm font-black uppercase">{row.title}</h3><p className="mt-1 text-[10px] text-white/40">{[row.venue,row.city,row.country].filter(Boolean).join(" · ") || "Venue to be announced"}</p><p className="mt-1 text-[10px] text-[#E7474F]">{row.starts_at ? new Date(row.starts_at).toLocaleString() : "Date to be announced"}</p>{row.description && <p className="mt-2 text-xs leading-5 text-white/50">{row.description}</p>}<div className="mt-3"><StatusPill published={row.is_published} /></div></div><div className="flex gap-2"><button onClick={() => void toggleEvent(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editEvent(row)} className="rounded-full border border-[#E7474F]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#E7474F]">Edit</button><button onClick={() => void deleteEvent(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>)}{!events.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No events yet. Add a show or appearance to publish it on the website.</p>}</div>
