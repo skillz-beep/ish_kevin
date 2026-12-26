@@ -514,7 +514,7 @@ export default function Home() {
               </div>}
               {dbEvents.map((event) => (
                 <article key={event.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#24292D]">
-                  {event.poster_url && <img src={event.poster_url} alt={`${event.title} event poster`} className="aspect-[16/9] w-full object-cover" />}
+                  {event.poster_url && <div className="flex w-full items-center justify-center overflow-hidden bg-black/30 sm:aspect-[16/9]"><img src={event.poster_url} alt={`${event.title} event poster`} loading="lazy" decoding="async" className="block h-auto max-h-[520px] w-full object-contain sm:h-full sm:object-cover" /></div>}
                   <div className="p-5">
                   <p className="text-[9px] font-black uppercase tracking-widest text-[#E7474F]">{event.starts_at ? new Date(event.starts_at).toLocaleString() : "Date to be announced"}</p>
                   <h3 className="mt-3 text-xl font-black uppercase">{event.title}</h3>
