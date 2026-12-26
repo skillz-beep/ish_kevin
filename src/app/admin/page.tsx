@@ -49,6 +49,7 @@ const blankEvent = (): EventDraft => ({
 });
 const DEFAULT_SETTINGS: Record<string, string> = {
   hero_image: "/images/rwanda-cover.webp",
+  about_image: "",
   tagline: "The sound of a generation. Discover the music, explore the journey and experience the world of Ish Kevin.",
   biography: "Ish Kevin is the founder of Trappish Records and a defining voice in Rwanda’s Kinyatrap and drill movement. His music and creative vision have helped bring a distinct Rwandan sound to wider audiences.",
   spotify_url: "https://open.spotify.com/artist/27rjDVGfZG4eorQwrZt2ZD",
@@ -374,6 +375,23 @@ export default function AdminPage() {
     await navigator.clipboard.writeText(data.publicUrl);
     setNotice("Public image URL copied.");
   }
+
+  async function setMediaAsAboutImage(name: string) {
+    const { data } = supabase.storage.from("artist-media").getPublicUrl(name);
+    const publicUrl = data.publicUrl;
+    const { error } = await supabase.from("site_settings").upsert({
+      key: "about_image",
+      value: { text: publicUrl },
+      is_public: true,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "key" });
+    if (error) {
+      setErrorMessage(safeError(error));
+      return;
+    }
+    setSettings((current) => ({ ...current, about_image: publicUrl }));
+    setNotice("Image is now visible in the public website's About section.");
+  }
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setNotice(""); setErrorMessage("");
     const rows = Object.entries(settings).map(([key, text]) => ({ key, value: { text }, is_public: true, updated_at: new Date().toISOString() }));
@@ -539,7 +557,13 @@ export default function AdminPage() {
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{media.filter((item) => item.name && !item.name.endsWith("/")).map((item) => {
               const publicUrl = supabase.storage.from("artist-media").getPublicUrl(item.name).data.publicUrl;
-              return <article key={item.name} className="overflow-hidden rounded-xl border border-white/10 bg-[#1B1F22]"><div className="aspect-square bg-[#2B3035]"><img src={publicUrl} alt={item.name} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-3"><p className="truncate text-[10px] font-bold">{item.name}</p><p className="mt-1 text-[9px] text-white/35">{item.metadata?.size ? `${(item.metadata.size / 1024 / 1024).toFixed(2)} MB` : "Image file"}</p><div className="mt-3 flex gap-2"><button onClick={() => void copyMediaUrl(item.name)} className="flex-1 rounded-full bg-[#E7474F] px-2 py-2 text-[9px] font-black uppercase text-black">Copy URL</button><button onClick={() => void deleteMedia(item.name)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>;
+              return <article key={item.name} className="overflow-hidden rounded-xl border border-white/10 bg-[#1B1F22]"><div className="aspect-square bg-[#2B3035]"><img src={publicUrl} alt={item.name} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-3"><p className="truncate text-[10px] font-bold">{item.name}</p><p className="mt-1 text-[9px] text-white/35">{item.metadata?.size ? `${(item.metadata.size / 1024 / 1024).toFixed(2)} MB` : "Image file"}</p><div className="mt-3 grid grid-cols-2 gap-2">
+                  <button onClick={() => void setMediaAsAboutImage(item.name)} className={`col-span-2 rounded-full px-2 py-2 text-[9px] font-black uppercase ${settings.about_image === publicUrl ? "bg-white text-black" : "bg-[#E7474F] text-black"}`}>
+                    {settings.about_image === publicUrl ? "Currently on website ✓" : "Show in About section"}
+                  </button>
+                  <button onClick={() => void copyMediaUrl(item.name)} className="rounded-full border border-white/15 px-2 py-2 text-[9px] font-bold uppercase text-white/80">Copy URL</button>
+                  <button onClick={() => void deleteMedia(item.name)} className="rounded-full border border-red-400/20 px-2 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button>
+                </div></div></article>;
             })}</div>
             {!media.length && <p className="mt-5 rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">Your uploaded images will appear here.</p>}
           </section>
@@ -549,7 +573,7 @@ export default function AdminPage() {
           <section className="mt-8 max-w-4xl">
             <PanelTitle eyebrow="Public website controls" title="Site settings" detail="Change the homepage hero, artist introduction and the streaming/social profile links without editing code." />
             <form onSubmit={saveSettings} className="space-y-6 rounded-xl border border-white/10 bg-[#1B1F22] p-5 sm:p-7">
-              <div><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#E7474F]">Homepage content</h3><div className="space-y-4"><Field label="Hero image URL" value={settings.hero_image} onChange={(v) => setSettings((s) => ({ ...s, hero_image: v }))} placeholder="Upload in Media and paste the public URL" /><TextArea label="Hero introduction" value={settings.tagline} onChange={(v) => setSettings((s) => ({ ...s, tagline: v }))} rows={3} /><TextArea label="Artist biography" value={settings.biography} onChange={(v) => setSettings((s) => ({ ...s, biography: v }))} rows={4} /></div></div>
+              <div><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#E7474F]">Homepage content</h3><div className="space-y-4"><Field label="Hero image URL" value={settings.hero_image} onChange={(v) => setSettings((s) => ({ ...s, hero_image: v }))} placeholder="Upload in Media and paste the public URL" /><Field label="About section photo URL" value={settings.about_image} onChange={(v) => setSettings((s) => ({ ...s, about_image: v }))} placeholder="Choose an image from Media" /><TextArea label="Hero introduction" value={settings.tagline} onChange={(v) => setSettings((s) => ({ ...s, tagline: v }))} rows={3} /><TextArea label="Artist biography" value={settings.biography} onChange={(v) => setSettings((s) => ({ ...s, biography: v }))} rows={4} /></div></div>
               <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#E7474F]">Streaming platforms</h3><div className="grid gap-3 sm:grid-cols-2">{[["spotify_url","Spotify"],["apple_music_url","Apple Music"],["youtube_url","YouTube"],["audiomack_url","Audiomack"],["boomplay_url","Boomplay"],["deezer_url","Deezer"],["soundcloud_url","SoundCloud"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
               <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#E7474F]">Social profiles</h3><div className="grid gap-3 sm:grid-cols-2">{[["instagram_url","Instagram"],["tiktok_url","TikTok"],["x_url","X"],["facebook_url","Facebook"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
               <button disabled={saving} className="rounded-full bg-[#E7474F] px-6 py-3 text-[10px] font-black uppercase tracking-widest text-black disabled:opacity-50">{saving ? "Saving…" : "Save website settings"}</button>
