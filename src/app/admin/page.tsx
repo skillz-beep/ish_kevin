@@ -79,7 +79,7 @@ function Field({ label, value, onChange, placeholder = "", type = "text" }: {
     <label className="block text-xs font-bold text-white/65">
       {label}
       <input type={type} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder}
-        className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d130f] px-3.5 py-3 text-sm text-white outline-none transition focus:border-[#27D17F]" />
+        className="mt-2 w-full rounded-lg border border-white/10 bg-[#110D29] px-3.5 py-3 text-sm text-white outline-none transition focus:border-[#D39AFF]" />
     </label>
   );
 }
@@ -90,23 +90,23 @@ function TextArea({ label, value, onChange, rows = 3 }: {
     <label className="block text-xs font-bold text-white/65">
       {label}
       <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={rows}
-        className="mt-2 w-full resize-y rounded-lg border border-white/10 bg-[#0d130f] px-3.5 py-3 text-sm text-white outline-none transition focus:border-[#27D17F]" />
+        className="mt-2 w-full resize-y rounded-lg border border-white/10 bg-[#110D29] px-3.5 py-3 text-sm text-white outline-none transition focus:border-[#D39AFF]" />
     </label>
   );
 }
 function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white/65">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 accent-[#27D17F]" />
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 accent-[#D39AFF]" />
       {label}
     </label>
   );
 }
 function PanelTitle({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
-  return <div className="mb-6"><p className="text-[9px] font-black uppercase tracking-[0.28em] text-[#27D17F]">{eyebrow}</p><h2 className="mt-2 text-2xl font-black uppercase sm:text-3xl">{title}<span className="text-[#27D17F]">.</span></h2>{detail && <p className="mt-2 text-xs leading-6 text-white/45">{detail}</p>}</div>;
+  return <div className="mb-6"><p className="text-[9px] font-black uppercase tracking-[0.28em] text-[#D39AFF]">{eyebrow}</p><h2 className="mt-2 text-2xl font-black uppercase sm:text-3xl">{title}<span className="text-[#D39AFF]">.</span></h2>{detail && <p className="mt-2 text-xs leading-6 text-white/45">{detail}</p>}</div>;
 }
 function StatusPill({ published }: { published: boolean }) {
-  return <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${published ? "bg-[#27D17F]/15 text-[#27D17F]" : "bg-white/10 text-white/45"}`}>{published ? "Published" : "Draft"}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${published ? "bg-[#D39AFF]/15 text-[#D39AFF]" : "bg-white/10 text-white/45"}`}>{published ? "Published" : "Draft"}</span>;
 }
 
 export default function AdminPage() {
@@ -335,7 +335,7 @@ export default function AdminPage() {
     setSaving(false);
   }
 
-  if (checking) return <main className="flex min-h-screen items-center justify-center bg-[#0b100d] text-sm text-white/60">Verifying administrator access...</main>;
+  if (checking) return <main className="flex min-h-screen items-center justify-center bg-[#100D29] text-sm text-white/60">Verifying administrator access...</main>;
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "overview", label: "Overview" }, { id: "releases", label: "Music", count: releases.length },
@@ -344,21 +344,21 @@ export default function AdminPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#0b100d] px-4 py-7 text-white sm:px-6 sm:py-10">
+    <main className="admin-shell min-h-screen bg-[#100D29] px-4 py-7 text-white sm:px-6 sm:py-10">
       <div className="mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <div><p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#27D17F]">Trappish Records</p><h1 className="mt-2 text-3xl font-black uppercase sm:text-4xl">Admin dashboard<span className="text-[#27D17F]">.</span></h1><p className="mt-2 text-xs text-white/45">Signed in as {email}</p></div>
-          <div className="flex items-center gap-2"><a href="/" className="rounded-full border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#27D17F]">View website ↗</a><button onClick={signOut} className="rounded-full border border-white/20 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#27D17F]">Sign out</button></div>
+        <header className="admin-topbar flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div><p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D39AFF]">Trappish Records</p><h1 className="mt-2 text-3xl font-black uppercase sm:text-4xl">Admin dashboard<span className="text-[#D39AFF]">.</span></h1><p className="mt-2 text-xs text-white/45">Signed in as {email}</p></div>
+          <div className="flex items-center gap-2"><a href="/" className="rounded-full border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#D39AFF]">View website ↗</a><button onClick={signOut} className="rounded-full border border-white/20 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#D39AFF]">Sign out</button></div>
         </header>
 
-        <nav className="mt-7 flex gap-2 overflow-x-auto pb-2">
+        <nav className="admin-tabs mt-7 flex gap-2 overflow-x-auto pb-2">
           {tabs.map((tab) => <button key={tab.id} onClick={() => { setActiveTab(tab.id); setNotice(""); setErrorMessage(""); }}
-            className={`shrink-0 rounded-full px-4 py-2.5 text-[10px] font-black uppercase tracking-widest transition ${activeTab === tab.id ? "bg-[#27D17F] text-black" : "border border-white/10 bg-[#151c17] text-white/55 hover:border-[#27D17F] hover:text-white"}`}>
+            className={`shrink-0 rounded-full px-4 py-2.5 text-[10px] font-black uppercase tracking-widest transition ${activeTab === tab.id ? "bg-[#D39AFF] text-black" : "border border-white/10 bg-[#1B1536] text-white/55 hover:border-[#D39AFF] hover:text-white"}`}>
             {tab.label}{tab.count !== undefined && <span className="ml-2 opacity-60">{tab.count}</span>}
           </button>)}
         </nav>
 
-        {(notice || errorMessage) && <div className={`mt-5 rounded-lg border px-4 py-3 text-xs ${errorMessage ? "border-red-400/30 bg-red-400/10 text-red-200" : "border-[#27D17F]/25 bg-[#27D17F]/10 text-[#9af0c4]"}`}>{errorMessage || notice}</div>}
+        {(notice || errorMessage) && <div className={`mt-5 rounded-lg border px-4 py-3 text-xs ${errorMessage ? "border-red-400/30 bg-red-400/10 text-red-200" : "border-[#D39AFF]/25 bg-[#D39AFF]/10 text-[#9af0c4]"}`}>{errorMessage || notice}</div>}
         {loadingData && <p className="mt-5 text-xs text-white/40">Loading dashboard data…</p>}
 
         {activeTab === "overview" && (
@@ -370,36 +370,36 @@ export default function AdminPage() {
                 ["Outbound link clicks", clickCount.toLocaleString(), "Music and social links"],
                 ["Published releases", publishedReleases.toLocaleString(), `${releases.length} saved in catalogue`],
                 ["Published events", publishedEvents.toLocaleString(), `${events.length} saved events`],
-              ].map(([label, value, note]) => <div key={label} className="rounded-xl border border-white/10 bg-[#151c17] p-5"><p className="text-[9px] font-black uppercase tracking-widest text-white/40">{label}</p><p className="mt-3 text-3xl font-black tabular-nums">{value}</p><p className="mt-2 text-[10px] text-white/35">{note}</p></div>)}
+              ].map(([label, value, note]) => <div key={label} className="rounded-xl border border-white/10 bg-[#1B1536] p-5"><p className="text-[9px] font-black uppercase tracking-widest text-white/40">{label}</p><p className="mt-3 text-3xl font-black tabular-nums">{value}</p><p className="mt-2 text-[10px] text-white/35">{note}</p></div>)}
             </div>
             <div className="mt-6 grid gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-white/10 bg-[#151c17] p-5">
+              <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5">
                 <h3 className="text-sm font-black uppercase">Most viewed pages</h3>
                 <p className="mt-1 text-[10px] text-white/35">Based on the latest 100 recorded page views.</p>
-                <div className="mt-5 space-y-4">{topPages.length ? topPages.map(([path, count]) => <div key={path}><div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-white/70">{path}</span><b className="text-[#27D17F]">{count}</b></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#27D17F]" style={{ width: `${Math.max(5, count / (topPages[0]?.[1] ?? 1) * 100)}%` }} /></div></div>) : <p className="py-6 text-xs text-white/35">No visits recorded yet. Page-view tracking is active once the latest website build is live.</p>}</div>
+                <div className="mt-5 space-y-4">{topPages.length ? topPages.map(([path, count]) => <div key={path}><div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-white/70">{path}</span><b className="text-[#D39AFF]">{count}</b></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#D39AFF]" style={{ width: `${Math.max(5, count / (topPages[0]?.[1] ?? 1) * 100)}%` }} /></div></div>) : <p className="py-6 text-xs text-white/35">No visits recorded yet. Page-view tracking is active once the latest website build is live.</p>}</div>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#151c17] p-5">
+              <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5">
                 <h3 className="text-sm font-black uppercase">Most clicked links</h3>
                 <p className="mt-1 text-[10px] text-white/35">Based on the latest 100 outbound clicks.</p>
-                <div className="mt-5 space-y-3">{topLinks.length ? topLinks.map(([label, item]) => <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-3 text-xs"><span className="min-w-0 truncate text-white/70">{label}</span><b className="shrink-0 text-[#27D17F]">{item.count}</b></div>) : <p className="py-6 text-xs text-white/35">No link clicks recorded yet.</p>}</div>
+                <div className="mt-5 space-y-3">{topLinks.length ? topLinks.map(([label, item]) => <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-3 text-xs"><span className="min-w-0 truncate text-white/70">{label}</span><b className="shrink-0 text-[#D39AFF]">{item.count}</b></div>) : <p className="py-6 text-xs text-white/35">No link clicks recorded yet.</p>}</div>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#151c17] p-5 lg:col-span-2">
+              <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5 lg:col-span-2">
                 <h3 className="text-sm font-black uppercase">Recent visits</h3>
                 <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead className="text-[9px] uppercase tracking-widest text-white/35"><tr><th className="pb-3">Page</th><th className="pb-3">Device</th><th className="pb-3">Country</th><th className="pb-3">Time</th></tr></thead><tbody>{views.slice(0, 10).map((row) => <tr key={row.id} className="border-t border-white/[0.06] text-white/60"><td className="py-3">{row.path}</td><td>{row.device_type ?? "—"}</td><td>{row.country ?? "—"}</td><td>{new Date(row.viewed_at).toLocaleString()}</td></tr>)}</tbody></table>{!views.length && <p className="py-5 text-xs text-white/35">Visits will appear here as people browse the site.</p>}</div>
               </div>
             </div>
-            <button onClick={refreshAll} className="mt-5 rounded-full border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#27D17F]">Refresh analytics ↻</button>
+            <button onClick={refreshAll} className="mt-5 rounded-full border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:border-[#D39AFF]">Refresh analytics ↻</button>
           </section>
         )}
 
         {activeTab === "releases" && (
           <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="rounded-xl border border-white/10 bg-[#151c17] p-5 sm:p-6">
+            <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5 sm:p-6">
               <PanelTitle eyebrow="Catalogue management" title={releaseDraft.id ? "Edit release" : "Add a release"} detail="Manage albums, EPs, singles and collaborations. Published releases appear on the public music page." />
               <form onSubmit={saveRelease} className="space-y-4">
                 <Field label="Release title" value={releaseDraft.title} onChange={(v) => updateRelease("title", v)} />
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="block text-xs font-bold text-white/65">Type<select value={releaseDraft.release_type} onChange={(e) => updateRelease("release_type", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d130f] px-3 py-3 text-sm text-white"><option value="album">Album</option><option value="ep">EP</option><option value="single">Single</option><option value="collaboration">Collaboration</option></select></label>
+                  <label className="block text-xs font-bold text-white/65">Type<select value={releaseDraft.release_type} onChange={(e) => updateRelease("release_type", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#110D29] px-3 py-3 text-sm text-white"><option value="album">Album</option><option value="ep">EP</option><option value="single">Single</option><option value="collaboration">Collaboration</option></select></label>
                   <Field label="Year" type="number" value={releaseDraft.release_year} onChange={(v) => updateRelease("release_year", v)} placeholder="2026" />
                 </div>
                 <Field label="Cover image URL" value={releaseDraft.cover_url} onChange={(v) => updateRelease("cover_url", v)} placeholder="Paste a public media URL" />
@@ -414,16 +414,16 @@ export default function AdminPage() {
                   <Field label="Deezer URL" value={releaseDraft.deezer_url} onChange={(v) => updateRelease("deezer_url", v)} />
                   <Field label="SoundCloud URL" value={releaseDraft.soundcloud_url} onChange={(v) => updateRelease("soundcloud_url", v)} />
                 </div>
-                <div className="flex flex-wrap gap-5 rounded-lg bg-[#0d130f] p-3"><Switch label="Featured release" checked={releaseDraft.is_featured} onChange={(v) => updateRelease("is_featured", v)} /><Switch label="Published on website" checked={releaseDraft.is_published} onChange={(v) => updateRelease("is_published", v)} /></div>
-                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#27D17F] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black disabled:opacity-50">{saving ? "Saving…" : releaseDraft.id ? "Save changes" : "Add release"}</button>{releaseDraft.id && <button type="button" onClick={() => setReleaseDraft(blankRelease())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
+                <div className="flex flex-wrap gap-5 rounded-lg bg-[#110D29] p-3"><Switch label="Featured release" checked={releaseDraft.is_featured} onChange={(v) => updateRelease("is_featured", v)} /><Switch label="Published on website" checked={releaseDraft.is_published} onChange={(v) => updateRelease("is_published", v)} /></div>
+                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#D39AFF] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black disabled:opacity-50">{saving ? "Saving…" : releaseDraft.id ? "Save changes" : "Add release"}</button>{releaseDraft.id && <button type="button" onClick={() => setReleaseDraft(blankRelease())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
               </form>
             </div>
             <div>
-              <div className="mb-4 flex items-end justify-between"><div><p className="text-[9px] font-black uppercase tracking-widest text-[#27D17F]">Your catalogue</p><h3 className="mt-2 text-xl font-black uppercase">All releases ({releases.length})</h3></div><button onClick={refreshAll} className="text-[10px] font-bold text-white/45 hover:text-[#27D17F]">Refresh ↻</button></div>
-              <div className="space-y-2">{releases.map((row) => <article key={row.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#151c17] p-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#26332a]">{row.cover_url ? <img src={row.cover_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs font-black text-[#27D17F]">IK.</div>}</div>
+              <div className="mb-4 flex items-end justify-between"><div><p className="text-[9px] font-black uppercase tracking-widest text-[#D39AFF]">Your catalogue</p><h3 className="mt-2 text-xl font-black uppercase">All releases ({releases.length})</h3></div><button onClick={refreshAll} className="text-[10px] font-bold text-white/45 hover:text-[#D39AFF]">Refresh ↻</button></div>
+              <div className="space-y-2">{releases.map((row) => <article key={row.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#1B1536] p-3">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#3A2858]">{row.cover_url ? <img src={row.cover_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs font-black text-[#D39AFF]">IK.</div>}</div>
                 <div className="min-w-0 flex-1"><p className="truncate text-xs font-black uppercase">{row.title}</p><p className="mt-1 text-[9px] uppercase tracking-wider text-white/35">{row.release_type} {row.release_year ? `· ${row.release_year}` : ""}</p><div className="mt-2"><StatusPill published={row.is_published} /></div></div>
-                <div className="flex gap-2"><button onClick={() => void toggleRelease(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editRelease(row)} className="rounded-full border border-[#27D17F]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#27D17F]">Edit</button><button onClick={() => void deleteRelease(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div>
+                <div className="flex gap-2"><button onClick={() => void toggleRelease(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editRelease(row)} className="rounded-full border border-[#D39AFF]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#D39AFF]">Edit</button><button onClick={() => void deleteRelease(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div>
               </article>)}{!releases.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No releases saved yet. Add the first one using the form.</p>}</div>
             </div>
           </section>
@@ -431,24 +431,24 @@ export default function AdminPage() {
 
         {activeTab === "honours" && (
           <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div className="rounded-xl border border-white/10 bg-[#151c17] p-5 sm:p-6"><PanelTitle eyebrow="Awards and milestones" title={honourDraft.id ? "Edit honour" : "Add honour"} detail="Add media recognition, nominations, awards and career milestones." />
+            <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5 sm:p-6"><PanelTitle eyebrow="Awards and milestones" title={honourDraft.id ? "Edit honour" : "Add honour"} detail="Add media recognition, nominations, awards and career milestones." />
               <form onSubmit={saveHonour} className="space-y-4">
                 <Field label="Title" value={honourDraft.title} onChange={(v) => updateHonour("title", v)} />
                 <Field label="Organization / award body" value={honourDraft.organization} onChange={(v) => updateHonour("organization", v)} />
-                <label className="block text-xs font-bold text-white/65">Category<select value={honourDraft.category} onChange={(e) => updateHonour("category", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d130f] px-3 py-3 text-sm text-white"><option>INTERNATIONAL MEDIA RECOGNITION</option><option>AWARD NOMINATIONS &amp; COMPETITIONS</option><option>CAREER MILESTONES &amp; INSTITUTIONAL HONOURS</option><option>OTHER RECOGNITION</option></select></label>
+                <label className="block text-xs font-bold text-white/65">Category<select value={honourDraft.category} onChange={(e) => updateHonour("category", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#110D29] px-3 py-3 text-sm text-white"><option>INTERNATIONAL MEDIA RECOGNITION</option><option>AWARD NOMINATIONS &amp; COMPETITIONS</option><option>CAREER MILESTONES &amp; INSTITUTIONAL HONOURS</option><option>OTHER RECOGNITION</option></select></label>
                 <Field label="Year" type="number" value={honourDraft.honour_year} onChange={(v) => updateHonour("honour_year", v)} placeholder="2026" />
                 <TextArea label="Description" value={honourDraft.description} onChange={(v) => updateHonour("description", v)} />
                 <Switch label="Published on website" checked={honourDraft.is_published} onChange={(v) => updateHonour("is_published", v)} />
-                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#27D17F] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{saving ? "Saving…" : honourDraft.id ? "Save changes" : "Add honour"}</button>{honourDraft.id && <button type="button" onClick={() => setHonourDraft(blankHonour())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
+                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#D39AFF] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{saving ? "Saving…" : honourDraft.id ? "Save changes" : "Add honour"}</button>{honourDraft.id && <button type="button" onClick={() => setHonourDraft(blankHonour())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
               </form>
             </div>
-            <div className="space-y-2">{honours.map((row) => <article key={row.id} className="rounded-xl border border-white/10 bg-[#151c17] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-widest text-[#27D17F]">{row.category}</p><h3 className="mt-2 text-sm font-black uppercase">{row.title}</h3><p className="mt-1 text-[10px] text-white/40">{row.organization ?? "—"} {row.honour_year ? `· ${row.honour_year}` : ""}</p>{row.description && <p className="mt-2 text-xs leading-5 text-white/50">{row.description}</p>}<div className="mt-3"><StatusPill published={row.is_published} /></div></div><div className="flex gap-2"><button onClick={() => void toggleHonour(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editHonour(row)} className="rounded-full border border-[#27D17F]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#27D17F]">Edit</button><button onClick={() => void deleteHonour(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>)}{!honours.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No honours saved yet.</p>}</div>
+            <div className="space-y-2">{honours.map((row) => <article key={row.id} className="rounded-xl border border-white/10 bg-[#1B1536] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-widest text-[#D39AFF]">{row.category}</p><h3 className="mt-2 text-sm font-black uppercase">{row.title}</h3><p className="mt-1 text-[10px] text-white/40">{row.organization ?? "—"} {row.honour_year ? `· ${row.honour_year}` : ""}</p>{row.description && <p className="mt-2 text-xs leading-5 text-white/50">{row.description}</p>}<div className="mt-3"><StatusPill published={row.is_published} /></div></div><div className="flex gap-2"><button onClick={() => void toggleHonour(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editHonour(row)} className="rounded-full border border-[#D39AFF]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#D39AFF]">Edit</button><button onClick={() => void deleteHonour(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>)}{!honours.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No honours saved yet.</p>}</div>
           </section>
         )}
 
         {activeTab === "events" && (
           <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div className="rounded-xl border border-white/10 bg-[#151c17] p-5 sm:p-6"><PanelTitle eyebrow="Live appearances" title={eventDraft.id ? "Edit event" : "Add event"} detail="Publish concerts, appearances, listening parties and other upcoming events." />
+            <div className="rounded-xl border border-white/10 bg-[#1B1536] p-5 sm:p-6"><PanelTitle eyebrow="Live appearances" title={eventDraft.id ? "Edit event" : "Add event"} detail="Publish concerts, appearances, listening parties and other upcoming events." />
               <form onSubmit={saveEvent} className="space-y-4">
                 <Field label="Event title" value={eventDraft.title} onChange={(v) => updateEvent("title", v)} />
                 <div className="grid grid-cols-2 gap-3"><Field label="Venue" value={eventDraft.venue} onChange={(v) => updateEvent("venue", v)} /><Field label="City" value={eventDraft.city} onChange={(v) => updateEvent("city", v)} /></div>
@@ -456,23 +456,23 @@ export default function AdminPage() {
                 <Field label="Ticket / event URL" value={eventDraft.ticket_url} onChange={(v) => updateEvent("ticket_url", v)} />
                 <TextArea label="Description" value={eventDraft.description} onChange={(v) => updateEvent("description", v)} />
                 <Switch label="Published on website" checked={eventDraft.is_published} onChange={(v) => updateEvent("is_published", v)} />
-                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#27D17F] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{saving ? "Saving…" : eventDraft.id ? "Save changes" : "Add event"}</button>{eventDraft.id && <button type="button" onClick={() => setEventDraft(blankEvent())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
+                <div className="flex flex-wrap gap-2"><button disabled={saving} className="rounded-full bg-[#D39AFF] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{saving ? "Saving…" : eventDraft.id ? "Save changes" : "Add event"}</button>{eventDraft.id && <button type="button" onClick={() => setEventDraft(blankEvent())} className="rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-widest">Cancel edit</button>}</div>
               </form>
             </div>
-            <div className="space-y-2">{events.map((row) => <article key={row.id} className="rounded-xl border border-white/10 bg-[#151c17] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-black uppercase">{row.title}</h3><p className="mt-1 text-[10px] text-white/40">{[row.venue,row.city,row.country].filter(Boolean).join(" · ") || "Venue to be announced"}</p><p className="mt-1 text-[10px] text-[#27D17F]">{row.starts_at ? new Date(row.starts_at).toLocaleString() : "Date to be announced"}</p>{row.description && <p className="mt-2 text-xs leading-5 text-white/50">{row.description}</p>}<div className="mt-3"><StatusPill published={row.is_published} /></div></div><div className="flex gap-2"><button onClick={() => void toggleEvent(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editEvent(row)} className="rounded-full border border-[#27D17F]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#27D17F]">Edit</button><button onClick={() => void deleteEvent(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>)}{!events.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No events yet. Add a show or appearance to publish it on the website.</p>}</div>
+            <div className="space-y-2">{events.map((row) => <article key={row.id} className="rounded-xl border border-white/10 bg-[#1B1536] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-black uppercase">{row.title}</h3><p className="mt-1 text-[10px] text-white/40">{[row.venue,row.city,row.country].filter(Boolean).join(" · ") || "Venue to be announced"}</p><p className="mt-1 text-[10px] text-[#D39AFF]">{row.starts_at ? new Date(row.starts_at).toLocaleString() : "Date to be announced"}</p>{row.description && <p className="mt-2 text-xs leading-5 text-white/50">{row.description}</p>}<div className="mt-3"><StatusPill published={row.is_published} /></div></div><div className="flex gap-2"><button onClick={() => void toggleEvent(row)} className="rounded-full border border-white/10 px-3 py-2 text-[9px] font-bold uppercase">{row.is_published ? "Unpublish" : "Publish"}</button><button onClick={() => editEvent(row)} className="rounded-full border border-[#D39AFF]/30 px-3 py-2 text-[9px] font-bold uppercase text-[#D39AFF]">Edit</button><button onClick={() => void deleteEvent(row.id)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>)}{!events.length && <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">No events yet. Add a show or appearance to publish it on the website.</p>}</div>
           </section>
         )}
 
         {activeTab === "media" && (
           <section className="mt-8">
             <PanelTitle eyebrow="Photo library" title="Media manager" detail="Upload approved artist photos and artwork to Supabase Storage. Copy a public URL to use it as a release cover or homepage image." />
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#151c17] p-5">
-              <label className="inline-flex cursor-pointer items-center rounded-full bg-[#27D17F] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{uploading ? "Uploading…" : "Upload image +"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml" disabled={uploading} onChange={uploadMedia} className="hidden" /></label>
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#1B1536] p-5">
+              <label className="inline-flex cursor-pointer items-center rounded-full bg-[#D39AFF] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-black">{uploading ? "Uploading…" : "Upload image +"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml" disabled={uploading} onChange={uploadMedia} className="hidden" /></label>
               <p className="text-[10px] leading-5 text-white/40">JPEG, PNG, WebP, AVIF or SVG · maximum 10 MB per file.</p>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{media.filter((item) => item.name && !item.name.endsWith("/")).map((item) => {
               const publicUrl = supabase.storage.from("artist-media").getPublicUrl(item.name).data.publicUrl;
-              return <article key={item.name} className="overflow-hidden rounded-xl border border-white/10 bg-[#151c17]"><div className="aspect-square bg-[#202922]"><img src={publicUrl} alt={item.name} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-3"><p className="truncate text-[10px] font-bold">{item.name}</p><p className="mt-1 text-[9px] text-white/35">{item.metadata?.size ? `${(item.metadata.size / 1024 / 1024).toFixed(2)} MB` : "Image file"}</p><div className="mt-3 flex gap-2"><button onClick={() => void copyMediaUrl(item.name)} className="flex-1 rounded-full bg-[#27D17F] px-2 py-2 text-[9px] font-black uppercase text-black">Copy URL</button><button onClick={() => void deleteMedia(item.name)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>;
+              return <article key={item.name} className="overflow-hidden rounded-xl border border-white/10 bg-[#1B1536]"><div className="aspect-square bg-[#2A2148]"><img src={publicUrl} alt={item.name} className="h-full w-full object-cover" loading="lazy" /></div><div className="p-3"><p className="truncate text-[10px] font-bold">{item.name}</p><p className="mt-1 text-[9px] text-white/35">{item.metadata?.size ? `${(item.metadata.size / 1024 / 1024).toFixed(2)} MB` : "Image file"}</p><div className="mt-3 flex gap-2"><button onClick={() => void copyMediaUrl(item.name)} className="flex-1 rounded-full bg-[#D39AFF] px-2 py-2 text-[9px] font-black uppercase text-black">Copy URL</button><button onClick={() => void deleteMedia(item.name)} className="rounded-full border border-red-400/20 px-3 py-2 text-[9px] font-bold uppercase text-red-300">Delete</button></div></div></article>;
             })}</div>
             {!media.length && <p className="mt-5 rounded-xl border border-dashed border-white/15 p-8 text-center text-xs text-white/40">Your uploaded images will appear here.</p>}
           </section>
@@ -481,16 +481,16 @@ export default function AdminPage() {
         {activeTab === "settings" && (
           <section className="mt-8 max-w-4xl">
             <PanelTitle eyebrow="Public website controls" title="Site settings" detail="Change the homepage hero, artist introduction and the streaming/social profile links without editing code." />
-            <form onSubmit={saveSettings} className="space-y-6 rounded-xl border border-white/10 bg-[#151c17] p-5 sm:p-7">
-              <div><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#27D17F]">Homepage content</h3><div className="space-y-4"><Field label="Hero image URL" value={settings.hero_image} onChange={(v) => setSettings((s) => ({ ...s, hero_image: v }))} placeholder="Upload in Media and paste the public URL" /><TextArea label="Hero introduction" value={settings.tagline} onChange={(v) => setSettings((s) => ({ ...s, tagline: v }))} rows={3} /><TextArea label="Artist biography" value={settings.biography} onChange={(v) => setSettings((s) => ({ ...s, biography: v }))} rows={4} /></div></div>
-              <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#27D17F]">Streaming platforms</h3><div className="grid gap-3 sm:grid-cols-2">{[["spotify_url","Spotify"],["apple_music_url","Apple Music"],["youtube_url","YouTube"],["audiomack_url","Audiomack"],["boomplay_url","Boomplay"],["deezer_url","Deezer"],["soundcloud_url","SoundCloud"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
-              <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#27D17F]">Social profiles</h3><div className="grid gap-3 sm:grid-cols-2">{[["instagram_url","Instagram"],["tiktok_url","TikTok"],["x_url","X"],["facebook_url","Facebook"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
-              <button disabled={saving} className="rounded-full bg-[#27D17F] px-6 py-3 text-[10px] font-black uppercase tracking-widest text-black disabled:opacity-50">{saving ? "Saving…" : "Save website settings"}</button>
+            <form onSubmit={saveSettings} className="space-y-6 rounded-xl border border-white/10 bg-[#1B1536] p-5 sm:p-7">
+              <div><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#D39AFF]">Homepage content</h3><div className="space-y-4"><Field label="Hero image URL" value={settings.hero_image} onChange={(v) => setSettings((s) => ({ ...s, hero_image: v }))} placeholder="Upload in Media and paste the public URL" /><TextArea label="Hero introduction" value={settings.tagline} onChange={(v) => setSettings((s) => ({ ...s, tagline: v }))} rows={3} /><TextArea label="Artist biography" value={settings.biography} onChange={(v) => setSettings((s) => ({ ...s, biography: v }))} rows={4} /></div></div>
+              <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#D39AFF]">Streaming platforms</h3><div className="grid gap-3 sm:grid-cols-2">{[["spotify_url","Spotify"],["apple_music_url","Apple Music"],["youtube_url","YouTube"],["audiomack_url","Audiomack"],["boomplay_url","Boomplay"],["deezer_url","Deezer"],["soundcloud_url","SoundCloud"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
+              <div className="border-t border-white/10 pt-5"><h3 className="mb-4 text-xs font-black uppercase tracking-widest text-[#D39AFF]">Social profiles</h3><div className="grid gap-3 sm:grid-cols-2">{[["instagram_url","Instagram"],["tiktok_url","TikTok"],["x_url","X"],["facebook_url","Facebook"]].map(([key,label]) => <Field key={key} label={label} value={settings[key]} onChange={(v) => setSettings((s) => ({ ...s, [key]: v }))} />)}</div></div>
+              <button disabled={saving} className="rounded-full bg-[#D39AFF] px-6 py-3 text-[10px] font-black uppercase tracking-widest text-black disabled:opacity-50">{saving ? "Saving…" : "Save website settings"}</button>
             </form>
           </section>
         )}
 
-        <footer className="mt-14 border-t border-white/10 pt-5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/30">
+        <footer className="admin-footer mt-14 border-t border-white/10 pt-5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/30">
           <div className="flex flex-wrap items-center justify-between gap-3"><span>ISH KEVIN · TRAPPISH RECORDS</span><span>Admin workspace · Secure Supabase access</span></div>
         </footer>
       </div>
