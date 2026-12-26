@@ -72,13 +72,13 @@ function textFromSetting(value: unknown): string {
 function safeError(error: { message?: string } | null | undefined) {
   return error?.message || "Something went wrong. Please try again.";
 }
-function Field({ label, value, onChange, placeholder = "", type = "text" }: {
-  label: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string;
+function Field({ label, value, onChange, placeholder = "", type = "text", required = false }: {
+  label: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string; required?: boolean;
 }) {
   return (
     <label className="block text-xs font-bold text-white/65">
       {label}
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder}
+      <input type={type} value={value} required={required} onChange={(event) => onChange(event.target.value)} placeholder={placeholder}
         className="mt-2 w-full rounded-lg border border-white/10 bg-[#171A1D] px-3.5 py-3 text-sm text-white outline-none transition focus:border-[#E7474F]" />
     </label>
   );
@@ -286,13 +286,29 @@ export default function AdminPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function saveEvent(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSaving(true); setNotice(""); setErrorMessage("");
-    const payload = { title: eventDraft.title.trim(), venue: eventDraft.venue.trim() || null, city: eventDraft.city.trim() || null,
+    event.preventDefault();
+    setNotice("");
+    setErrorMessage("");
+    const title = eventDraft.title.trim();
+    if (!title) {
+      setErrorMessage("Enter an event title before saving.");
+      return;
+    }
+    setSaving(true);
+    const payload = { title, venue: eventDraft.venue.trim() || null, city: eventDraft.city.trim() || null,
       country: eventDraft.country.trim() || null, starts_at: eventDraft.starts_at ? new Date(eventDraft.starts_at).toISOString() : null,
       ticket_url: eventDraft.ticket_url.trim() || null, poster_url: eventDraft.poster_url.trim() || null,
       description: eventDraft.description.trim() || null, is_published: eventDraft.is_published };
-    const result = eventDraft.id ? await supabase.from("events").update(payload).eq("id", eventDraft.id) : await supabase.from("events").insert(payload);
-    if (result.error) setErrorMessage(safeError(result.error)); else { setNotice(eventDraft.id ? "Event updated." : "Event added."); setEventDraft(blankEvent()); await refreshAll(); }
+    const result = eventDraft.id
+      ? await supabase.from("events").update(payload).eq("id", eventDraft.id).select("id,title,is_published").single()
+      : await supabase.from("events").insert(payload).select("id,title,is_published").single();
+    if (result.error) {
+      setErrorMessage(safeError(result.error));
+    } else {
+      setNotice(result.data.is_published ? "Event saved and published. It should now appear in the website Events section." : "Event saved as a draft. Turn on “Published on website” to display it.");
+      setEventDraft(blankEvent());
+      await refreshAll();
+    }
     setSaving(false);
   }
   async function uploadEventPoster(event: ChangeEvent<HTMLInputElement>) {
@@ -481,7 +497,7 @@ export default function AdminPage() {
           <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div className="rounded-xl border border-white/10 bg-[#1B1F22] p-5 sm:p-6"><PanelTitle eyebrow="Live appearances" title={eventDraft.id ? "Edit event" : "Add event"} detail="Publish concerts, appearances, listening parties and other upcoming events." />
               <form onSubmit={saveEvent} className="space-y-4">
-                <Field label="Event title" value={eventDraft.title} onChange={(v) => updateEvent("title", v)} />
+                <Field label="Event title" value={eventDraft.title} onChange={(v) => updateEvent("title", v)} required />
                 <div className="grid grid-cols-2 gap-3"><Field label="Venue" value={eventDraft.venue} onChange={(v) => updateEvent("venue", v)} /><Field label="City" value={eventDraft.city} onChange={(v) => updateEvent("city", v)} /></div>
                 <div className="grid grid-cols-2 gap-3"><Field label="Country" value={eventDraft.country} onChange={(v) => updateEvent("country", v)} /><Field label="Date & time" type="datetime-local" value={eventDraft.starts_at} onChange={(v) => updateEvent("starts_at", v)} /></div>
                 <Field label="Ticket / event URL" value={eventDraft.ticket_url} onChange={(v) => updateEvent("ticket_url", v)} />
