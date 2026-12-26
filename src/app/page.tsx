@@ -261,7 +261,7 @@ export default function Home() {
       const [releaseResult, honourResult, eventResult, settingsResult] = await Promise.all([
         supabase.from("releases").select("id,title,release_type,release_year,cover_url,artists,youtube_url,spotify_url,is_featured,sort_order").eq("is_published", true).order("sort_order", { ascending: true }),
         supabase.from("honours").select("id,category,title,organization,honour_year,description").eq("is_published", true).order("sort_order", { ascending: true }),
-        supabase.from("events").select("id,title,venue,city,country,starts_at,ticket_url,poster_url,description").eq("is_published", true).order("starts_at", { ascending: true }),
+        supabase.from("events").select("id,title,venue,city,country,starts_at,ticket_url,poster_url,description").eq("is_published", true).not("title", "is", null).neq("title", "").order("starts_at", { ascending: true }),
         supabase.from("site_settings").select("key,value").eq("is_public", true),
       ]);
       if (!active) return;
