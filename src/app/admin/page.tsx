@@ -383,7 +383,7 @@ export default function AdminPage() {
         </header>
 
         <nav className="admin-tabs mt-7 flex gap-2 overflow-x-auto pb-2">
-          {tabs.map((tab) => <button key={tab.id} onClick={() => { setActiveTab(tab.id); setNotice(""); setErrorMessage(""); }}
+          {tabs.map((tab) => <button type="button" key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => { setActiveTab(tab.id); setNotice(""); setErrorMessage(""); }}
             className={`shrink-0 rounded-full px-4 py-2.5 text-[10px] font-black uppercase tracking-widest transition ${activeTab === tab.id ? "bg-[#E7474F] text-black" : "border border-white/10 bg-[#1B1F22] text-white/55 hover:border-[#E7474F] hover:text-white"}`}>
             {tab.label}{tab.count !== undefined && <span className="ml-2 opacity-60">{tab.count}</span>}
           </button>)}
