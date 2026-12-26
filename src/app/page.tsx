@@ -295,7 +295,7 @@ export default function Home() {
     : null;
   const latestRelease = featuredRelease
     ? { title: featuredRelease.title, year: featuredRelease.release_year ? String(featuredRelease.release_year) : "NEW", image: featuredRelease.cover_url || "", href: releasePublicUrl(featuredRelease) }
-    : albums[0];
+    : { ...albums[0], href: youtubeUrl(albums[0].title) };
   const displayHonourGroups = honoursLoaded
     ? Object.values(dbHonours.reduce<Record<string, { category: string; items: { year: string; title: string; description: string }[] }>>((groups, row) => {
         const category = row.category || "RECOGNITION & MILESTONES";
@@ -323,6 +323,7 @@ export default function Home() {
             <a href="#home" className="hover:text-[#27D17F]">Home</a>
             <a href="#music" className="hover:text-[#27D17F]">Music</a>
             <a href="#player" className="hover:text-[#27D17F]">Player</a>
+            <a href="#events" className="hover:text-[#27D17F]">Events</a>
             <a href="#honours" className="hover:text-[#27D17F]">Honours</a>
             <a href="#about" className="hover:text-[#27D17F]">About</a>
             <a href="#connect" className="hover:text-[#27D17F]">Connect</a>
@@ -335,7 +336,7 @@ export default function Home() {
         {menuOpen && (
           <div className="border-t border-white/10 bg-[#111513] px-5 py-5 lg:hidden">
             <div className="flex flex-col gap-4 text-xs font-bold uppercase tracking-widest text-white/70">
-              {["Home", "Music", "Player", "Honours", "About", "Connect"].map((item) => (
+              {["Home", "Music", "Player", "Events", "Honours", "About", "Connect"].map((item) => (
                 <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="hover:text-[#27D17F]">{item}</a>
               ))}
             </div>
