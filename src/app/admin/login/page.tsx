@@ -38,21 +38,13 @@ export default function AdminLoginPage() {
       return;
     }
 
-    const { data: claimData, error: claimError } =
-      await supabase.functions.invoke("claim-admin");
-
-    if (claimError || claimData?.role !== "admin") {
+    if (data.user.app_metadata?.role !== "admin") {
       await supabase.auth.signOut();
-      setMessage(
-        claimError?.message ??
-          claimData?.error ??
-          "This account is not authorized as the site administrator."
-      );
+      setMessage("This account does not have administrator access. Contact the site owner.");
       setBusy(false);
       return;
     }
 
-    await supabase.auth.refreshSession();
     router.replace("/admin/");
   }
 
