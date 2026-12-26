@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AnalyticsTracker from "@/components/analytics-tracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://13440075.ish-kevin.pages.dev"),
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">{children}<AnalyticsTracker /></body>
     </html>
   );
 }
