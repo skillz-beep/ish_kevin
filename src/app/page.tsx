@@ -120,7 +120,7 @@ type DbRelease = {
   is_featured: boolean; sort_order: number;
 };
 type DbHonour = { id: string; category: string; title: string; organization: string | null; honour_year: number | null; description: string | null };
-type DbEvent = { id: string; title: string; venue: string | null; city: string | null; country: string | null; starts_at: string | null; ticket_url: string | null; description: string | null };
+type DbEvent = { id: string; title: string; venue: string | null; city: string | null; country: string | null; starts_at: string | null; ticket_url: string | null; poster_url: string | null; description: string | null };
 function releasePublicUrl(row: DbRelease) {
   return row.youtube_url || row.spotify_url || youtubeUrl(row.title, (row.artists ?? []).join(", "));
 }
@@ -203,7 +203,7 @@ function BrandIcon({
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#D39AFF]">{children}</p>;
+  return <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#E7474F]">{children}</p>;
 }
 
 function ArtworkCard({ item }: { item: { title: string; year: string; image: string; href?: string } }) {
@@ -211,12 +211,12 @@ function ArtworkCard({ item }: { item: { title: string; year: string; image: str
 
   return (
     <a href={item.href || youtubeUrl(item.title)} target="_blank" rel="noreferrer" className="group min-w-0">
-      <div className="relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-[#2A2148]">
+      <div className="relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-[#2B3035]">
         {item.image && !failed ? (
           <img src={item.image} alt={`${item.title} cover artwork`} onError={() => setFailed(true)} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center bg-gradient-to-br from-[#42275C] to-[#100D29]">
-            <span className="text-4xl font-black text-[#D39AFF]">IK.</span>
+          <div className="flex h-full flex-col items-center justify-center bg-gradient-to-br from-[#394047] to-[#111416]">
+            <span className="text-4xl font-black text-[#E7474F]">IK.</span>
             <span className="mt-2 text-[10px] font-bold uppercase text-white/50">{item.title}</span>
           </div>
         )}
@@ -233,14 +233,14 @@ function CompactSong({ title, artists = "", href }: { title: string; artists?: s
       href={href || youtubeUrl(title, artists)}
       target="_blank"
       rel="noreferrer"
-      className="flex min-w-0 items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#211A3D] px-3 py-2.5 transition hover:border-[#D39AFF]/50 hover:bg-[#392A5A]"
+      className="flex min-w-0 items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#24292D] px-3 py-2.5 transition hover:border-[#E7474F]/50 hover:bg-[#30363B]"
     >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#3A2858] text-[10px] text-[#D39AFF]">▶</span>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#343A40] text-[10px] text-[#E7474F]">▶</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[11px] font-bold uppercase">{title}</span>
         {artists && <span className="mt-0.5 block truncate text-[9px] text-white/40">{artists}</span>}
       </span>
-      <span className="shrink-0 text-[10px] text-[#D39AFF]">↗</span>
+      <span className="shrink-0 text-[10px] text-[#E7474F]">↗</span>
     </a>
   );
 }
@@ -261,7 +261,7 @@ export default function Home() {
       const [releaseResult, honourResult, eventResult, settingsResult] = await Promise.all([
         supabase.from("releases").select("id,title,release_type,release_year,cover_url,artists,youtube_url,spotify_url,is_featured,sort_order").eq("is_published", true).order("sort_order", { ascending: true }),
         supabase.from("honours").select("id,category,title,organization,honour_year,description").eq("is_published", true).order("sort_order", { ascending: true }),
-        supabase.from("events").select("id,title,venue,city,country,starts_at,ticket_url,description").eq("is_published", true).order("starts_at", { ascending: true }),
+        supabase.from("events").select("id,title,venue,city,country,starts_at,ticket_url,poster_url,description").eq("is_published", true).order("starts_at", { ascending: true }),
         supabase.from("site_settings").select("key,value").eq("is_public", true),
       ]);
       if (!active) return;
@@ -314,30 +314,30 @@ export default function Home() {
   });
 
   return (
-    <main className="artist-site min-h-screen overflow-x-hidden bg-[#100D29] text-[#f2f4f1]">
+    <main className="artist-site min-h-screen overflow-x-hidden bg-[#111416] text-[#f2f4f1]">
       {/* NAVIGATION */}
-      <header className="artist-nav fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#100D29]/80 backdrop-blur-xl">
+      <header className="artist-nav fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#111416]/80 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <a href="#home" className="text-lg font-black tracking-widest sm:text-xl">ISH KEVIN<span className="text-[#D39AFF]">.</span></a>
+          <a href="#home" className="text-lg font-black tracking-widest sm:text-xl">ISH KEVIN<span className="text-[#E7474F]">.</span></a>
           <div className="hidden items-center gap-7 text-[10px] font-bold uppercase tracking-widest text-white/65 lg:flex">
-            <a href="#home" className="hover:text-[#D39AFF]">Home</a>
-            <a href="#music" className="hover:text-[#D39AFF]">Music</a>
-            <a href="#player" className="hover:text-[#D39AFF]">Player</a>
-            <a href="#events" className="hover:text-[#D39AFF]">Events</a>
-            <a href="#honours" className="hover:text-[#D39AFF]">Honours</a>
-            <a href="#about" className="hover:text-[#D39AFF]">About</a>
-            <a href="#connect" className="hover:text-[#D39AFF]">Connect</a>
+            <a href="#home" className="hover:text-[#E7474F]">Home</a>
+            <a href="#music" className="hover:text-[#E7474F]">Explore</a>
+            <a href="#player" className="hover:text-[#E7474F]">Player</a>
+            <a href="#events" className="hover:text-[#E7474F]">Events</a>
+            <a href="#honours" className="hover:text-[#E7474F]">Honours</a>
+            <a href="#about" className="hover:text-[#E7474F]">About</a>
+            <a href="#connect" className="hover:text-[#E7474F]">Connect</a>
           </div>
-          <a href="#player" className="hidden rounded-full bg-[#D39AFF] px-5 py-3 text-[9px] font-black uppercase tracking-widest text-black lg:block">Listen now</a>
+          <a href="#player" className="hidden rounded-full bg-white px-5 py-3 text-[9px] font-black uppercase tracking-widest text-black lg:block">Listen now</a>
           <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen} className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-xl lg:hidden">
             {menuOpen ? "×" : "☰"}
           </button>
         </nav>
         {menuOpen && (
-          <div className="border-t border-white/10 bg-[#100D29] px-5 py-5 lg:hidden">
+          <div className="border-t border-white/10 bg-[#111416] px-5 py-5 lg:hidden">
             <div className="flex flex-col gap-4 text-xs font-bold uppercase tracking-widest text-white/70">
               {["Home", "Music", "Player", "Events", "Honours", "About", "Connect"].map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="hover:text-[#D39AFF]">{item}</a>
+                <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="hover:text-[#E7474F]">{item}</a>
               ))}
             </div>
           </div>
@@ -355,25 +355,25 @@ export default function Home() {
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,13,11,0.96)_0%,rgba(8,13,11,0.78)_42%,rgba(8,13,11,0.22)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(8,13,11,0.88)_0%,rgba(8,13,11,0.06)_58%,rgba(8,13,11,0.24)_100%)]" />
-        <div className="pointer-events-none absolute -right-28 top-24 -z-10 h-80 w-80 rounded-full bg-[#D39AFF]/20 blur-[110px]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,12,14,0.96)_0%,rgba(10,12,14,0.84)_39%,rgba(10,12,14,0.12)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(8,10,12,0.90)_0%,rgba(8,10,12,0.05)_56%,rgba(8,10,12,0.24)_100%)]" />
+        <div className="pointer-events-none absolute -right-28 top-24 -z-10 h-80 w-80 rounded-full bg-white/10 blur-[110px]" />
 
         <div className="relative mx-auto w-full max-w-7xl">
           <div className="max-w-3xl">
-            <SectionLabel>Official artist website · Rwanda</SectionLabel>
-            <h1 className="mt-6 text-[clamp(4rem,14vw,9rem)] font-black uppercase leading-[0.78] tracking-[-0.065em] drop-shadow-2xl">
-              ISH<br /><span className="text-[#D39AFF]">KEVIN</span>
+            <SectionLabel>ISH KEVIN · TRAPPISH RECORDS</SectionLabel>
+            <h1 className="hero-headline mt-6 text-[clamp(4rem,13vw,9.5rem)] font-black uppercase leading-[0.76] tracking-[-0.075em] drop-shadow-2xl">
+              MUSIC<br />THAT<br />MOVES<br /><span className="text-[#E7474F]">YOU.</span>
             </h1>
             <p className="mt-7 max-w-xl text-sm leading-7 text-white/85 drop-shadow sm:text-base sm:leading-8">
               {siteSettings.tagline || "The sound of a generation. Discover the music, explore the journey and experience the world of Ish Kevin."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#music" className="rounded-full bg-[#D39AFF] px-7 py-4 text-[10px] font-black uppercase tracking-widest text-[#06100A] transition hover:bg-white">Explore music ↗</a>
-              <a href="#honours" className="rounded-full border border-white/60 bg-black/15 px-7 py-4 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-sm transition hover:border-[#D39AFF]">The journey</a>
+              <a href="#music" className="rounded-full bg-white px-7 py-4 text-[10px] font-black uppercase tracking-widest text-black transition hover:bg-[#E7474F] hover:text-white">Start listening ↗</a>
+              <a href="#honours" className="rounded-full border border-white/60 bg-black/15 px-7 py-4 text-[10px] font-bold uppercase tracking-widest text-white transition hover:bg-white hover:text-black">Explore artist ↗</a>
             </div>
             <div className="mt-12 flex items-center gap-4">
-              <span className="h-px w-12 bg-[#D39AFF]" />
+              <span className="h-px w-12 bg-[#E7474F]" />
               <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/75">TRAPPISH RECORDS</span>
             </div>
           </div>
@@ -381,30 +381,30 @@ export default function Home() {
       </section>
 
       {/* SMALL NEW RELEASE STRIP */}
-      <section className="bg-[#100D29] px-5 py-7 sm:px-8 lg:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-xl border border-white/10 bg-[#211A3D] p-3 sm:flex-row sm:items-center sm:gap-5 sm:p-4">
+      <section className="bg-[#111416] px-5 py-7 sm:px-8 lg:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-xl border border-white/10 bg-[#24292D] p-3 sm:flex-row sm:items-center sm:gap-5 sm:p-4">
           <img src={latestRelease.image || albums[0].image} alt={`${latestRelease.title} artwork`} className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24" />
           <div className="min-w-0 flex-1">
             <SectionLabel>Featured release {latestRelease.year && `· ${latestRelease.year}`}</SectionLabel>
             <h2 className="mt-1 text-lg font-black uppercase sm:text-2xl">{latestRelease.title}</h2>
             <p className="mt-1 text-xs text-white/45">The latest chapter from Ish Kevin.</p>
           </div>
-          <a href={latestRelease.href || "https://www.youtube.com/@IshKevin"} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-[#D39AFF] px-5 py-3 text-center text-[9px] font-black uppercase tracking-widest text-black hover:bg-white">
+          <a href={latestRelease.href || "https://www.youtube.com/@IshKevin"} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-[#E7474F] px-5 py-3 text-center text-[9px] font-black uppercase tracking-widest text-black hover:bg-white">
             Explore release ↗
           </a>
         </div>
       </section>
 
       {/* MUSIC */}
-      <section id="music" className="scroll-mt-20 bg-[#1B1536] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+      <section id="music" className="scroll-mt-20 bg-[#1B1F22] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
         <div className="mx-auto max-w-7xl">
           <SectionLabel>The catalogue</SectionLabel>
-          <h2 className="mt-3 text-4xl font-black uppercase sm:text-6xl">THE MUSIC<span className="text-[#D39AFF]">.</span></h2>
+          <h2 className="mt-3 text-4xl font-black uppercase sm:text-6xl">THE MUSIC<span className="text-[#E7474F]">.</span></h2>
           <p className="mt-3 max-w-xl text-sm leading-7 text-white/50">Albums, EPs, singles and collaborations. Explore the catalogue.</p>
 
           <div className="mt-12">
             <div className="mb-6 flex items-end justify-between">
-              <div><SectionLabel>Full-length projects</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">ALBUMS<span className="text-[#D39AFF]">.</span></h3></div>
+              <div><SectionLabel>Full-length projects</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">ALBUMS<span className="text-[#E7474F]">.</span></h3></div>
               <span className="text-[9px] text-white/40">{displayAlbums.length} PROJECTS</span>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
@@ -414,7 +414,7 @@ export default function Home() {
 
           <div className="mt-14">
             <div className="mb-6 flex items-end justify-between">
-              <div><SectionLabel>Extended plays</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">EPs<span className="text-[#D39AFF]">.</span></h3></div>
+              <div><SectionLabel>Extended plays</SectionLabel><h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">EPs<span className="text-[#E7474F]">.</span></h3></div>
               <span className="text-[9px] text-white/40">{displayEps.length} PROJECTS</span>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
@@ -427,7 +427,7 @@ export default function Home() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <SectionLabel>Individual releases & features</SectionLabel>
-                <h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">SINGLES & COLLABOS<span className="text-[#D39AFF]">.</span></h3>
+                <h3 className="mt-2 text-2xl font-black uppercase sm:text-3xl">SINGLES & COLLABOS<span className="text-[#E7474F]">.</span></h3>
               </div>
               <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">
                 {activeTab === "Singles" ? `${displaySingles.length} TRACKS` : `${displayCollabos.length} COLLABORATIONS`}
@@ -436,7 +436,7 @@ export default function Home() {
 
             <div className="mt-6 flex gap-2">
               {(["Singles", "Collabos"] as const).map((tab) => (
-                <button key={tab} onClick={() => setActiveTab(tab)} className={`rounded-full px-5 py-2.5 text-[9px] font-black uppercase tracking-widest transition ${activeTab === tab ? "bg-[#D39AFF] text-black" : "border border-white/15 text-white/55 hover:border-[#D39AFF] hover:text-white"}`}>
+                <button key={tab} onClick={() => setActiveTab(tab)} className={`rounded-full px-5 py-2.5 text-[9px] font-black uppercase tracking-widest transition ${activeTab === tab ? "bg-[#E7474F] text-black" : "border border-white/15 text-white/55 hover:border-[#E7474F] hover:text-white"}`}>
                   {tab}
                 </button>
               ))}
@@ -457,12 +457,12 @@ export default function Home() {
       </section>
 
       {/* SPOTIFY-STYLE PLAYER */}
-      <section id="player" className="scroll-mt-20 bg-[#100D29] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+      <section id="player" className="scroll-mt-20 bg-[#111416] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
         <div className="mx-auto max-w-7xl">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <SectionLabel>Listen on the website</SectionLabel>
-              <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">LISTEN NOW<span className="text-[#D39AFF]">.</span></h2>
+              <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">LISTEN NOW<span className="text-[#E7474F]">.</span></h2>
               <p className="mt-3 text-sm text-white/45">Play Ish Kevin's music in the embedded Spotify player.</p>
             </div>
             <a href={displayPlatforms[0].url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs font-bold text-[#1DB954] hover:text-white">
@@ -486,13 +486,13 @@ export default function Home() {
       </section>
 
       {/* STREAMING PLATFORMS */}
-      <section className="bg-[#1B1536] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+      <section className="bg-[#1B1F22] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
         <div className="mx-auto max-w-7xl">
           <SectionLabel>Choose your platform</SectionLabel>
-          <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">STREAM THE MUSIC<span className="text-[#D39AFF]">.</span></h2>
+          <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">STREAM THE MUSIC<span className="text-[#E7474F]">.</span></h2>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {displayPlatforms.map((platform) => (
-              <a key={platform.name} href={platform.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#211A3D] px-3 py-4 transition hover:border-white/30 sm:px-4">
+              <a key={platform.name} href={platform.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#24292D] px-3 py-4 transition hover:border-white/30 sm:px-4">
                 <BrandIcon type={platform.icon} className="h-6 w-6 shrink-0" style={{ color: platform.color }} />
                 <span className="truncate text-xs font-bold">{platform.name}</span>
                 <span className="ml-auto text-xs text-white/35">↗</span>
@@ -504,18 +504,21 @@ export default function Home() {
 
       {/* EVENTS — managed from the admin dashboard */}
       {dbEvents.length > 0 && (
-        <section id="events" className="bg-[#100D29] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+        <section id="events" className="bg-[#111416] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
           <div className="mx-auto max-w-7xl">
             <SectionLabel>Live appearances</SectionLabel>
-            <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">UPCOMING EVENTS<span className="text-[#D39AFF]">.</span></h2>
+            <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">UPCOMING EVENTS<span className="text-[#E7474F]">.</span></h2>
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {dbEvents.map((event) => (
-                <article key={event.id} className="rounded-xl border border-white/10 bg-[#211A3D] p-5">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[#D39AFF]">{event.starts_at ? new Date(event.starts_at).toLocaleString() : "Date to be announced"}</p>
+                <article key={event.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#24292D]">
+                  {event.poster_url && <img src={event.poster_url} alt={`${event.title} event poster`} className="aspect-[16/9] w-full object-cover" />}
+                  <div className="p-5">
+                  <p className="text-[9px] font-black uppercase tracking-widest text-[#E7474F]">{event.starts_at ? new Date(event.starts_at).toLocaleString() : "Date to be announced"}</p>
                   <h3 className="mt-3 text-xl font-black uppercase">{event.title}</h3>
                   <p className="mt-2 text-xs text-white/45">{[event.venue, event.city, event.country].filter(Boolean).join(" · ")}</p>
                   {event.description && <p className="mt-3 text-xs leading-6 text-white/55">{event.description}</p>}
-                  {event.ticket_url && <a href={event.ticket_url} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-full bg-[#D39AFF] px-5 py-3 text-[9px] font-black uppercase tracking-widest text-black">Tickets / details ↗</a>}
+                  {event.ticket_url && <a href={event.ticket_url} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-full bg-[#E7474F] px-5 py-3 text-[9px] font-black uppercase tracking-widest text-white">Tickets / details ↗</a>}
+                  </div>
                 </article>
               ))}
             </div>
@@ -525,30 +528,30 @@ export default function Home() {
 
       {/* HONOURS */}
       <section id="honours" className="scroll-mt-20">
-        <div className="relative flex min-h-[420px] items-end overflow-hidden bg-[#2A2148] sm:min-h-[540px]">
+        <div className="relative flex min-h-[420px] items-end overflow-hidden bg-[#2B3035] sm:min-h-[540px]">
           <img src="/images/ishpresident.webp" alt="Ish Kevin alongside the President of Rwanda" className="absolute inset-0 h-full w-full object-cover object-[57%_center]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#100D29] via-black/40 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111416] via-black/40 to-black/10" />
           <div className="relative mx-auto w-full max-w-7xl px-5 pb-12 pt-32 sm:px-8 sm:pb-16 lg:px-6">
             <SectionLabel>Honours · Awards · Milestones</SectionLabel>
             <h2 className="mt-5 text-5xl font-black uppercase leading-[0.9] sm:text-7xl">
-              MORE THAN<br /><span className="text-4xl font-light italic text-[#D39AFF] sm:text-6xl">music.</span>
+              MORE THAN<br /><span className="text-4xl font-light italic text-[#E7474F] sm:text-6xl">music.</span>
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/75">From Rwanda to the international stage. A journey shaped by recognition, ambition and a movement helping redefine Rwandan hip-hop.</p>
           </div>
         </div>
 
-        <div className="bg-[#100D29] px-5 py-14 sm:px-8 sm:py-20 lg:px-6">
+        <div className="bg-[#111416] px-5 py-14 sm:px-8 sm:py-20 lg:px-6">
           <div className="mx-auto max-w-7xl space-y-14">
             {displayHonourGroups.map((group, index) => (
               <div key={group.category}>
                 <div className="mb-6 flex flex-wrap items-end gap-4 border-b border-white/10 pb-5">
-                  <span className="text-4xl font-black text-[#D39AFF]/50">0{index + 1}</span>
+                  <span className="text-4xl font-black text-[#E7474F]/50">0{index + 1}</span>
                   <h3 className="text-sm font-black uppercase tracking-widest sm:text-base">{group.category}</h3>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.items.map((item) => (
-                    <article key={item.title} className="rounded-xl border border-white/10 bg-[#2A2148] p-5 transition hover:border-[#D39AFF]/50 sm:p-6">
-                      <p className="text-[9px] font-black tracking-widest text-[#D39AFF]">{item.year}</p>
+                    <article key={item.title} className="rounded-xl border border-white/10 bg-[#2B3035] p-5 transition hover:border-[#E7474F]/50 sm:p-6">
+                      <p className="text-[9px] font-black tracking-widest text-[#E7474F]">{item.year}</p>
                       <h4 className="mt-4 text-lg font-black uppercase">{item.title}</h4>
                       <p className="mt-3 text-xs leading-6 text-white/50">{item.description}</p>
                     </article>
@@ -559,18 +562,18 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="bg-[#2A2148] px-5 py-16 text-center sm:px-8 sm:py-20">
+        <div className="bg-[#2B3035] px-5 py-16 text-center sm:px-8 sm:py-20">
           <SectionLabel>Trappish Records</SectionLabel>
-          <h3 className="mt-4 text-4xl font-black uppercase sm:text-6xl">THE STORY<br /><span className="font-light italic text-[#D39AFF]">continues.</span></h3>
+          <h3 className="mt-4 text-4xl font-black uppercase sm:text-6xl">THE STORY<br /><span className="font-light italic text-[#E7474F]">continues.</span></h3>
         </div>
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="scroll-mt-20 bg-[#100D29] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+      <section id="about" className="scroll-mt-20 bg-[#111416] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
         <div className="mx-auto grid max-w-7xl gap-7 md:grid-cols-2 md:items-center">
           <div>
             <SectionLabel>The artist</SectionLabel>
-            <h2 className="mt-4 text-5xl font-black uppercase sm:text-6xl">ABOUT<br />ISH KEVIN<span className="text-[#D39AFF]">.</span></h2>
+            <h2 className="mt-4 text-5xl font-black uppercase sm:text-6xl">ABOUT<br />ISH KEVIN<span className="text-[#E7474F]">.</span></h2>
           </div>
           <p className="max-w-xl text-sm leading-8 text-white/55">
             {siteSettings.biography || "Ish Kevin is the founder of Trappish Records and a defining voice in Rwanda’s Kinyatrap and drill movement. His music and creative vision have helped bring a distinct Rwandan sound to wider audiences."}
@@ -579,14 +582,14 @@ export default function Home() {
       </section>
 
       {/* CONNECT */}
-      <section id="connect" className="scroll-mt-20 bg-[#211A3D] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
+      <section id="connect" className="scroll-mt-20 bg-[#24292D] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
         <div className="mx-auto max-w-7xl">
           <SectionLabel>Stay connected</SectionLabel>
-          <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">FOLLOW THE JOURNEY<span className="text-[#D39AFF]">.</span></h2>
+          <h2 className="mt-3 text-3xl font-black uppercase sm:text-5xl">FOLLOW THE JOURNEY<span className="text-[#E7474F]">.</span></h2>
           <p className="mt-4 max-w-xl text-sm leading-7 text-white/50">Follow Ish Kevin across his official social media platforms.</p>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {displaySocials.map((social) => (
-              <a key={social.name} href={social.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#100D29] p-4 transition hover:border-white/30">
+              <a key={social.name} href={social.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#111416] p-4 transition hover:border-white/30">
                 <BrandIcon type={social.icon} className="h-6 w-6 shrink-0" style={{ color: social.color }} />
                 <span className="truncate text-xs font-bold">{social.name}</span>
                 <span className="ml-auto text-xs text-white/35">↗</span>
@@ -597,12 +600,12 @@ export default function Home() {
       </section>
 
       {/* FOOTER */}
-      <footer className="artist-footer border-t border-white/10 bg-[#08061A] px-5 py-9 sm:px-8 lg:px-6">
+      <footer className="artist-footer border-t border-white/10 bg-[#080A0B] px-5 py-9 sm:px-8 lg:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-2.5 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
           <span className="text-sm font-black tracking-[0.3em] text-white/85">ISH KEVIN</span>
-          <span className="text-[9px] tracking-[0.35em] text-[#D39AFF]">TRAPPISH RECORDS</span>
+          <span className="text-[9px] tracking-[0.35em] text-[#E7474F]">TRAPPISH RECORDS</span>
           <span className="pt-1 text-[9px] tracking-[0.18em]">© 2026 ALL RIGHTS RESERVED</span>
-          <a href="https://wa.me/250791829990" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center justify-center rounded-full border border-[#D39AFF]/40 bg-[#D39AFF]/10 px-5 py-2.5 text-[9px] font-black tracking-[0.18em] text-[#E2C0FF] shadow-[0_0_24px_rgba(211,154,255,0.13)] transition hover:border-[#D39AFF] hover:bg-[#D39AFF]/20 hover:text-white">Developed by Dan De Dax (0791829990)</a>
+          <a href="https://wa.me/250791829990" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center justify-center rounded-full border border-[#E7474F]/40 bg-[#E7474F]/10 px-5 py-2.5 text-[9px] font-black tracking-[0.18em] text-[#FFFFFF] shadow-[0_0_24px_rgba(211,154,255,0.13)] transition hover:border-[#E7474F] hover:bg-[#E7474F]/20 hover:text-white">Developed by Dan De Dax (0791829990)</a>
         </div>
       </footer>
     </main>
