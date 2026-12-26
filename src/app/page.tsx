@@ -572,7 +572,7 @@ export default function Home() {
 
       {/* ABOUT */}
       <section id="about" className="scroll-mt-20 bg-[#111416] px-5 py-16 sm:px-8 sm:py-20 lg:px-6">
-        <div className="mx-auto grid max-w-7xl gap-7 md:grid-cols-2 md:items-center">
+        <div className="mx-auto grid max-w-7xl gap-7 md:grid-cols-[0.75fr_1.1fr_0.9fr] md:items-center">
           <div>
             <SectionLabel>The artist</SectionLabel>
             <h2 className="mt-4 text-5xl font-black uppercase sm:text-6xl">ABOUT<br />ISH KEVIN<span className="text-[#E7474F]">.</span></h2>
@@ -580,6 +580,9 @@ export default function Home() {
           <p className="max-w-xl text-sm leading-8 text-white/55">
             {siteSettings.biography || "Ish Kevin is the founder of Trappish Records and a defining voice in Rwanda’s Kinyatrap and drill movement. His music and creative vision have helped bring a distinct Rwandan sound to wider audiences."}
           </p>
+          {siteSettings.about_image && <div className="overflow-hidden rounded-xl border border-white/10 bg-[#24292D] shadow-2xl">
+            <img src={siteSettings.about_image} alt="Ish Kevin artist media" className="aspect-[4/5] max-h-[460px] w-full object-cover" loading="lazy" />
+          </div>}
         </div>
       </section>
 
